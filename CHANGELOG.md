@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## v0.4.8 - 2026-12-01
+
+### Changed
+- Dependency upgraded: `modernc.org/sqlite` v1.64.0 (pure Go SQLite driver used for the login store). No schema or behaviour change.
 
 ### Security
 - CI runs `staticcheck` and `govulncheck` on every push and pull request, plus a weekly scheduled run, so a newly published advisory for a dependency or the Go standard library turns CI red without waiting for a push.
