@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    # Weekly, so a new Go advisory turns CI red without waiting for a push.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,6 +27,12 @@ jobs:
 
       - name: Vet
         run: go vet ./...
+
+      - name: Staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+
+      - name: Govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
       - name: Test with coverage
         run: go test -race -covermode=atomic -coverprofile=coverage.out ./...

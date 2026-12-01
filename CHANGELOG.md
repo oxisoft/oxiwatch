@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- CI runs `staticcheck` and `govulncheck` on every push and pull request, plus a weekly scheduled run, so a newly published advisory for a dependency or the Go standard library turns CI red without waiting for a push.
+
 ## v0.4.7 - 2026-11-28
 
 ### Changed
