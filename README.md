@@ -137,6 +137,18 @@ sudo systemctl restart oxiwatch
 
 Daily reports will notify you when a new version is available.
 
+### Verify a download
+
+Every release from v0.4.9 on ships `checksums.txt` plus a signed GitHub build provenance attestation for both binaries and the checksum file. It proves the files were built by this repository's release workflow from the tagged commit, so a tampered release asset fails the check even if its checksum file was swapped too.
+
+```bash
+# Checksum (both files from the same release)
+sha256sum -c --ignore-missing checksums.txt
+
+# Provenance (needs the GitHub CLI)
+gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch
+```
+
 ## Install from source
 
 ```bash
