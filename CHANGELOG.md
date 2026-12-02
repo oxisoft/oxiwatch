@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Tests: the CLI command handlers write to an `io.Writer` and return an error instead of printing to stdout and calling `os.Exit`, so every command and its error paths are unit tested; the scheduler's due check takes the time as a parameter and is tested across days, time zones and month ends. CLI output and exit codes are byte-identical (checked before/after on 49 command lines). Coverage: `cmd/oxiwatch` 46% -> 76%, `internal/scheduler` 65% -> 98%. No behaviour change.
+
 ## v0.4.8 - 2026-12-01
 
 ### Changed

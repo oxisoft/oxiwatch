@@ -97,8 +97,12 @@ func (s *Scheduler) Start(ctx context.Context) {
 }
 
 func (s *Scheduler) checkTasks(ctx context.Context) {
-	now := time.Now()
+	s.runDue(ctx, time.Now())
+}
 
+// runDue runs every task whose time slot is now and that has not run yet
+// today (monthly tasks only on the last day of the month).
+func (s *Scheduler) runDue(ctx context.Context, now time.Time) {
 	for i := range s.tasks {
 		task := &s.tasks[i]
 		localNow := now.In(task.location)
