@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.9 - 2026-12-03
 
 ### Security
 - Release binaries are built with `CGO_ENABLED=0`, `-trimpath` and `-buildvcs=true` (static, no local build paths, commit recorded in `go version -m`), and every release carries a signed GitHub build provenance attestation for both binaries and `checksums.txt`. Verify with `gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch` (see README, "Verify a download").
