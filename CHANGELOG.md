@@ -4,6 +4,8 @@
 
 ### Security
 - OpenSSF Scorecard runs on every push to main and weekly, with results published at [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/oxisoft/oxiwatch) and a README badge. All GitHub Actions are pinned to full commit SHAs and every workflow starts from a read-only token, with write access granted per job only where needed.
+- CodeQL static analysis (Go, `security-and-quality` queries) runs on every push and pull request to main and weekly; findings appear under Security > Code scanning.
+- Dependabot opens weekly update PRs for Go modules and the pinned GitHub Actions (minor and patch bumps grouped), so dependency and action updates no longer depend on manual checks.
 
 ## v0.4.9 - 2026-12-03
 
