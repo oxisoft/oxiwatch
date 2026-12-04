@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- Releases attach the signed sigstore provenance bundle as `oxiwatch-vX.Y.Z.intoto.jsonl` next to the binaries and `checksums.txt`, so a download can be verified with `gh attestation verify <file> --bundle <bundle> --repo oxisoft/oxiwatch` (see README, "Verify a download"), and OpenSSF Scorecard's Signed-Releases check can see the provenance.
+
 ## v0.4.10 - 2026-12-04
 
 ### Security

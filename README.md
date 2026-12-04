@@ -150,6 +150,12 @@ sha256sum -c --ignore-missing checksums.txt
 gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch
 ```
 
+Releases after v0.4.10 also attach the signed sigstore bundle itself as `oxiwatch-vX.Y.Z.intoto.jsonl`, so the provenance can be checked against the downloaded bundle instead of GitHub's attestation store:
+
+```bash
+gh attestation verify oxiwatch-linux-amd64 --bundle oxiwatch-vX.Y.Z.intoto.jsonl --repo oxisoft/oxiwatch
+```
+
 ## Install from source
 
 ```bash
