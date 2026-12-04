@@ -217,7 +217,14 @@ func (c *Checker) Upgrade(verbose bool) error {
 	writer := io.MultiWriter(tempFile, hasher)
 
 	_, err = io.Copy(writer, resp.Body)
-	tempFile.Close()
+	if err == nil {
+		// Flush to disk before the rename; a failed Sync or Close means the
+		// new binary may be incomplete, so it must not replace the old one.
+		err = tempFile.Sync()
+	}
+	if cerr := tempFile.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil {
 		os.Remove(tempPath)
 		return fmt.Errorf("failed to write binary: %w", err)

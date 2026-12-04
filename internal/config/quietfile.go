@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -91,11 +92,7 @@ func replaceQuietIPs(data []byte, entries []quiet.Entry) ([]byte, error) {
 			i++
 		}
 		block := formatEntries(entries, lineIndent(data, keyEnd))
-		out := make([]byte, 0, len(data)+len(block))
-		out = append(out, data[:i]...)
-		out = append(out, block...)
-		out = append(out, data[valEnd:]...)
-		return out, nil
+		return slices.Concat(data[:i], []byte(block), data[valEnd:]), nil
 	}
 
 	// Key absent: insert before the closing brace of the top-level object.
