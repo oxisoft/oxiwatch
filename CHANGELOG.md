@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.10 - 2026-12-04
 
 ### Security
 - OpenSSF Scorecard runs on every push to main and weekly, with results published at [scorecard.dev](https://scorecard.dev/viewer/?uri=github.com/oxisoft/oxiwatch) and a README badge. All GitHub Actions are pinned to full commit SHAs and every workflow starts from a read-only token, with write access granted per job only where needed.
