@@ -236,3 +236,47 @@ func TestParseMessageNonSSH(t *testing.T) {
 		}
 	}
 }
+
+// A client chooses the user name in "Invalid user" and "Failed ... invalid
+// user" lines and sshd logs it verbatim, spaces included. A name that embeds
+// "from <ip> port <n>" must not move the event to that forged address.
+func TestUsernameInjectionKeepsRealAddress(t *testing.T) {
+	ts := time.Date(2026, time.December, 4, 9, 0, 0, 0, time.UTC)
+	cases := []struct {
+		name, in, user string
+		line           bool
+	}{
+		{"invalid user msg", "Invalid user x from 6.6.6.6 port 1 from 1.2.3.4 port 22", "x from 6.6.6.6 port 1", false},
+		{"failed msg", "Failed password for invalid user x from 6.6.6.6 port 1 from 1.2.3.4 port 22 ssh2", "x from 6.6.6.6 port 1", false},
+		{"failed line", "Jan 20 14:33:05 host sshd[1]: Failed password for invalid user x from 6.6.6.6 port 1 from 1.2.3.4 port 22 ssh2", "x from 6.6.6.6 port 1", true},
+		{"spaced name", "Invalid user john smith from 1.2.3.4 port 22", "john smith", false},
+	}
+	for _, c := range cases {
+		var e *SSHEvent
+		if c.line {
+			e = ParseLine(c.in, 2026)
+		} else {
+			e = ParseMessage(c.in, ts)
+		}
+		if e == nil {
+			t.Fatalf("%s: no event", c.name)
+		}
+		if e.IP != "1.2.3.4" || e.Port != 22 || e.Username != c.user || !e.InvalidUser {
+			t.Errorf("%s: got ip=%q port=%d user=%q invalid=%v", c.name, e.IP, e.Port, e.Username, e.InvalidUser)
+		}
+	}
+}
+
+func TestNonAddressAndBadPort(t *testing.T) {
+	ts := time.Date(2026, time.December, 4, 9, 0, 0, 0, time.UTC)
+	if e := ParseMessage("Invalid user 0 from 0 port 0", ts); e != nil {
+		t.Errorf("non-IP address accepted: %+v", e)
+	}
+	if e := ParseLine("Jan 1 00:00:00 h sshd[0]: Failed password for root from host.example port 22", 2026); e != nil {
+		t.Errorf("hostname accepted as IP: %+v", e)
+	}
+	e := ParseMessage("Failed password for root from 1.2.3.4 port 99999999999999999999 ssh2", ts)
+	if e == nil || e.Port != 0 {
+		t.Errorf("out-of-range port: want event with port 0, got %+v", e)
+	}
+}

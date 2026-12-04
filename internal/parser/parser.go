@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"net/netip"
 	"regexp"
 	"strconv"
 	"time"
@@ -29,7 +30,7 @@ var (
 	)
 
 	failedPattern = regexp.MustCompile(
-		`^(\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})\s+\S+\s+sshd\[\d+\]:\s+Failed\s+(password|publickey)\s+for\s+(invalid user\s+)?(\S+)\s+from\s+(\S+)\s+port\s+(\d+)`,
+		`^(\w{3}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2})\s+\S+\s+sshd\[\d+\]:\s+Failed\s+(password|publickey)\s+for\s+(invalid user\s+)?(\S.*)\s+from\s+(\S+)\s+port\s+(\d+)`,
 	)
 
 	messageSuccessPattern = regexp.MustCompile(
@@ -37,11 +38,11 @@ var (
 	)
 
 	messageFailedPattern = regexp.MustCompile(
-		`^Failed\s+(password|publickey)\s+for\s+(invalid user\s+)?(\S+)\s+from\s+(\S+)\s+port\s+(\d+)`,
+		`^Failed\s+(password|publickey)\s+for\s+(invalid user\s+)?(\S.*)\s+from\s+(\S+)\s+port\s+(\d+)`,
 	)
 
 	messageInvalidUserPattern = regexp.MustCompile(
-		`^Invalid user (\S+) from (\S+) port (\d+)`,
+		`^Invalid user (\S.*) from (\S+) port (\d+)`,
 	)
 
 	messageAuthDisconnectPattern = regexp.MustCompile(
@@ -51,9 +52,25 @@ var (
 
 func ParseLine(line string, year int) *SSHEvent {
 	if event := parseSuccess(line, year); event != nil {
-		return event
+		return validated(event)
 	}
-	return parseFailure(line, year)
+	return validated(parseFailure(line, year))
+}
+
+// validated drops an event whose address is not an IP (sshd always logs the
+// numeric address, so anything else is garbage or a forged line) and zeroes
+// a port outside 0-65535 instead of losing the event.
+func validated(e *SSHEvent) *SSHEvent {
+	if e == nil {
+		return nil
+	}
+	if _, err := netip.ParseAddr(e.IP); err != nil {
+		return nil
+	}
+	if e.Port < 0 || e.Port > 65535 {
+		e.Port = 0
+	}
+	return e
 }
 
 func parseSuccess(line string, year int) *SSHEvent {
@@ -118,9 +135,9 @@ func parseTimestamp(ts string, year int) (time.Time, error) {
 
 func ParseMessage(message string, timestamp time.Time) *SSHEvent {
 	if event := parseMessageSuccess(message, timestamp); event != nil {
-		return event
+		return validated(event)
 	}
-	return parseMessageFailure(message, timestamp)
+	return validated(parseMessageFailure(message, timestamp))
 }
 
 func parseMessageSuccess(message string, timestamp time.Time) *SSHEvent {

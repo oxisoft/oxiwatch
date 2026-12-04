@@ -1,0 +1,40 @@
+name: Fuzz
+
+on:
+  schedule:
+    # Weekly, after the CI run. Fuzzing is slow, so it does not run on every push.
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { pkg: ./internal/parser, target: FuzzParseLine }
+          - { pkg: ./internal/parser, target: FuzzParseMessage }
+          - { pkg: ./internal/quiet, target: FuzzParsePrefix }
+          - { pkg: ./internal/quiet, target: FuzzCanonical }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: true
+
+      - name: Fuzz ${{ matrix.target }}
+        run: go test ${{ matrix.pkg }} -run='^$' -fuzz='^${{ matrix.target }}$' -fuzztime=60s
+
+      - name: Upload crasher
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crasher-${{ matrix.target }}
+          path: internal/*/testdata/fuzz/
