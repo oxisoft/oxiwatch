@@ -14,6 +14,42 @@ permissions:
   contents: read
 
 jobs:
+  lint-scripts:
+    # The parts of the repo Go tooling does not see: the root installer,
+    # the systemd unit and the workflows themselves.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: ShellCheck the installer
+        run: |
+          shellcheck --version
+          shellcheck -S style scripts/install.sh
+
+      - name: Bash syntax check
+        run: bash -n scripts/install.sh
+
+      - name: actionlint the workflows
+        # Uses the runner's shellcheck for the run: blocks too.
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
+
+      - name: systemd-analyze verify the unit
+        run: |
+          # ExecStart must resolve: put a stub where the installer puts the binary.
+          printf '#!/bin/sh\nexit 0\n' > "$RUNNER_TEMP/oxiwatch"
+          sudo install -m 0755 "$RUNNER_TEMP/oxiwatch" /usr/local/bin/oxiwatch
+          systemd-analyze verify scripts/oxiwatch.service
+          # The installer writes its own copy of the unit: verify that one too.
+          sed -n '/^\[Unit\]$/,/^WantedBy=/p' scripts/install.sh > "$RUNNER_TEMP/oxiwatch-installer.service"
+          systemd-analyze verify "$RUNNER_TEMP/oxiwatch-installer.service"
+          systemd-analyze security --offline=true scripts/oxiwatch.service || true
+
   test:
     runs-on: ubuntu-latest
     permissions:

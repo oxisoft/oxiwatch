@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- CI: a new `lint-scripts` job runs ShellCheck (style level) and `bash -n` on the installer, actionlint on every workflow, and `systemd-analyze verify` on the shipped unit and the copy the installer writes. The one finding in each was fixed at the source (installer tag lookup no longer pipes into `grep -m1` under pipefail; `$GITHUB_OUTPUT` quoted in the release workflow). Installer behaviour is unchanged.
+
 ### Security
 - Releases attach the signed sigstore provenance bundle as `oxiwatch-vX.Y.Z.intoto.jsonl` next to the binaries and `checksums.txt`, so a download can be verified with `gh attestation verify <file> --bundle <bundle> --repo oxisoft/oxiwatch` (see README, "Verify a download"), and OpenSSF Scorecard's Signed-Releases check can see the provenance.
 

@@ -59,7 +59,8 @@ else
   echo "Fetching latest release..."
   RELEASE_JSON="$("${CURL[@]}" "https://api.github.com/repos/$REPO/releases/latest")" \
     || die "could not query the latest release"
-  LATEST="$(printf '%s\n' "$RELEASE_JSON" | grep -m1 '"tag_name"' | cut -d'"' -f4 || true)"
+  TAG_LINE="$(grep -m1 '"tag_name"' <<< "$RELEASE_JSON" || true)"
+  LATEST="$(cut -d'"' -f4 <<< "$TAG_LINE")"
 fi
 if [[ ! "$LATEST" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   die "unexpected release tag: '$LATEST'"
