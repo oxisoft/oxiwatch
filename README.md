@@ -47,6 +47,7 @@ It's a single Go binary, runs as a systemd service, stores history in SQLite, an
 - [Email setup](#email-setup)
 - [Prometheus metrics](#prometheus-metrics)
 - [FAQ](#faq)
+- [Contributing](#contributing)
 - [About](#about)
 
 ## Why OxiWatch
@@ -522,6 +523,14 @@ In a local SQLite database (`/var/lib/oxiwatch/oxiwatch.db` by default) with con
 ### Is OxiWatch free and open source?
 
 Yes, it's MIT licensed. See the [LICENSE](LICENSE).
+
+## Contributing
+
+Bug reports, feature ideas and pull requests are welcome:
+
+- **Bugs and ideas:** [open an issue](https://github.com/oxisoft/oxiwatch/issues/new/choose) (bug report and feature request forms).
+- **Code:** read [CONTRIBUTING.md](CONTRIBUTING.md) for the build and test commands, the pull request process and what a change needs (tests for new behaviour, `go vet`, staticcheck and CI green).
+- **Security problems:** report them privately, see [SECURITY.md](SECURITY.md).
 
 ## About
 

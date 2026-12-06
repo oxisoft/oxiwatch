@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in OxiWatch does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Security problems do NOT go here: please follow
+        [SECURITY.md](https://github.com/oxisoft/oxiwatch/blob/main/SECURITY.md).
+        Remove tokens, passwords and any IP addresses you do not want to publish.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OxiWatch version
+      description: Output of `oxiwatch version`
+      placeholder: "0.4.10"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Distribution and OpenSSH version
+      description: e.g. Debian 13, OpenSSH 10.0 (`ssh -V`)
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Notification channel(s) involved
+      multiple: true
+      options:
+        - Telegram
+        - Matrix
+        - Email
+        - None / not related
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Lines from `journalctl -u oxiwatch` (and `journalctl -u ssh` if parsing is wrong)
+      render: text

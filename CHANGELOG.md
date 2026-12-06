@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Docs: `CONTRIBUTING.md` (build and test commands, pull request process, test policy for new behaviour, code style) and GitHub issue forms for bug reports and feature requests; security reports link to private reporting.
 - CI: a new `lint-scripts` job runs ShellCheck (style level) and `bash -n` on the installer, actionlint on every workflow, and `systemd-analyze verify` on the shipped unit and the copy the installer writes. The one finding in each was fixed at the source (installer tag lookup no longer pipes into `grep -m1` under pipefail; `$GITHUB_OUTPUT` quoted in the release workflow). Installer behaviour is unchanged.
 
 ### Security
