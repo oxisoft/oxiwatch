@@ -41,6 +41,38 @@ jobs:
           sha256sum oxiwatch-linux-amd64 oxiwatch-linux-arm64 > checksums.txt
           cat checksums.txt
 
+      # SPDX SBOM per binary, read from the Go build info embedded in it, so
+      # users can see the exact module versions without downloading the binary.
+      - name: SBOM linux/amd64
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: oxiwatch-linux-amd64
+          format: spdx-json
+          output-file: oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: SBOM linux/arm64
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          file: oxiwatch-linux-arm64
+          format: spdx-json
+          output-file: oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-arm64.sbom.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attest SBOM linux/amd64
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: oxiwatch-linux-amd64
+          sbom-path: oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json
+
+      - name: Attest SBOM linux/arm64
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: oxiwatch-linux-arm64
+          sbom-path: oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-arm64.sbom.json
+
       - name: Attest build provenance
         id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -68,4 +100,6 @@ jobs:
             oxiwatch-linux-arm64
             checksums.txt
             oxiwatch-v${{ steps.version.outputs.VERSION }}.intoto.jsonl
+            oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json
+            oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-arm64.sbom.json
           generate_release_notes: true

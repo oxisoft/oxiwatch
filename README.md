@@ -157,6 +157,12 @@ Releases after v0.4.10 also attach the signed sigstore bundle itself as `oxiwatc
 gh attestation verify oxiwatch-linux-amd64 --bundle oxiwatch-vX.Y.Z.intoto.jsonl --repo oxisoft/oxiwatch
 ```
 
+Releases after v0.4.10 also ship an SPDX SBOM per binary (`oxiwatch-vX.Y.Z-linux-<arch>.sbom.json`), listing the Go version and every module version compiled into it, with a signed SBOM attestation for the binary. Check that the SBOM belongs to the binary you downloaded:
+
+```bash
+gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch --predicate-type https://spdx.dev/Document/v2.3
+```
+
 ## Install from source
 
 ```bash
