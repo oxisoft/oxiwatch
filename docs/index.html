@@ -354,6 +354,33 @@
     </div>
   </section>
 
+  <section id="verify">
+    <div class="wrap">
+      <h2>Verify a release</h2>
+      <p class="sub">Every release can be checked three ways: checksum, signed provenance, and a byte-identical rebuild from source.</p>
+      <div class="steps">
+        <div class="step">
+          <h3>Checksum</h3>
+          <p>Each release ships <code>checksums.txt</code> with the SHA-256 of both binaries. The installer refuses a binary that does not match.</p>
+          <pre><code>sha256sum -c --ignore-missing checksums.txt</code></pre>
+        </div>
+        <div class="step">
+          <h3>Signed provenance and SBOM</h3>
+          <p>Binaries carry a signed GitHub build provenance attestation and an SPDX SBOM attestation, proving they came from the tagged commit through the release workflow. The sigstore bundle is attached too, for offline checks.</p>
+          <pre><code>gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch
+gh attestation verify oxiwatch-linux-amd64 --bundle oxiwatch-vX.Y.Z.intoto.jsonl --repo oxisoft/oxiwatch
+gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch --predicate-type https://spdx.dev/Document/v2.3</code></pre>
+        </div>
+        <div class="step">
+          <h3>Reproducible rebuild</h3>
+          <p>Builds are reproducible: rebuild a tag yourself and get the same bytes as the published binaries. CI runs the same check after every release.</p>
+          <pre><code>git clone https://github.com/oxisoft/oxiwatch &amp;&amp; cd oxiwatch
+scripts/verify-reproducible.sh vX.Y.Z</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="faq">
     <div class="wrap">
       <h2>Frequently asked questions</h2>

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- Reproducible builds: `scripts/verify-reproducible.sh vX.Y.Z` rebuilds a release from its tag with the release workflow's flags and Go version and compares the SHA-256 with the published `checksums.txt`. The release workflow runs it in a fresh runner after every release and fails if a hash differs. v0.4.11 reproduces byte for byte on both architectures. README and the website have a new "Verify a release" section (checksum, provenance, SBOM, rebuild).
+- Release binaries are now git-ignored in the checkout. Before, the arm64 build saw the freshly built amd64 binary as an untracked file and stamped `vcs.modified=true` into its build info although the source was the clean tag.
+
 ## v0.4.11 - 2026-12-07
 
 ### Changed

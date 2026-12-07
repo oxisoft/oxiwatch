@@ -139,7 +139,7 @@ sudo systemctl restart oxiwatch
 
 Daily reports will notify you when a new version is available.
 
-### Verify a download
+### Verify a release
 
 Every release from v0.4.9 on ships `checksums.txt` plus a signed GitHub build provenance attestation for both binaries and the checksum file. It proves the files were built by this repository's release workflow from the tagged commit, so a tampered release asset fails the check even if its checksum file was swapped too.
 
@@ -161,6 +161,16 @@ Releases after v0.4.10 also ship an SPDX SBOM per binary (`oxiwatch-vX.Y.Z-linux
 
 ```bash
 gh attestation verify oxiwatch-linux-amd64 --repo oxisoft/oxiwatch --predicate-type https://spdx.dev/Document/v2.3
+```
+
+Builds are reproducible: anyone can rebuild a release from its tag and get byte-identical binaries. `scripts/verify-reproducible.sh` clones the tag, builds linux/amd64 and linux/arm64 with the release workflow's exact flags (`CGO_ENABLED=0`, `-trimpath`, `-buildvcs=true`, same `-ldflags`) and the Go version recorded in the published binary (fetched via `GOTOOLCHAIN`), then compares the SHA-256 with the release's `checksums.txt`. It needs git, curl and any Go 1.21 or newer. The release workflow runs the same check in a fresh runner after publishing, so a release that cannot be reproduced turns CI red.
+
+```bash
+git clone https://github.com/oxisoft/oxiwatch && cd oxiwatch
+scripts/verify-reproducible.sh v0.4.11
+# MATCH    linux/amd64 b55d7dd1...
+# MATCH    linux/arm64 f13a9ea1...
+# RESULT: v0.4.11 rebuilt byte-identical with go1.27.4
 ```
 
 ## Install from source

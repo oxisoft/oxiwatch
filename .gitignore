@@ -9,6 +9,9 @@
 # Build output
 /bin/
 /dist/
+# Release binaries (release.yml builds them in the checkout; if git saw them,
+# the second build would stamp vcs.modified=true and not be reproducible)
+/oxiwatch-linux-*
 
 # Test binary
 *.test

@@ -103,3 +103,25 @@ jobs:
             oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json
             oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-arm64.sbom.json
           generate_release_notes: true
+
+  # Independent rebuild in a fresh runner: clones the tag, builds both
+  # binaries with the same flags and Go version, and fails if a SHA-256
+  # differs from the published checksums.txt. Anyone can run the same check
+  # with scripts/verify-reproducible.sh vX.Y.Z.
+  reproduce:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Rebuild and compare with the published checksums
+        run: scripts/verify-reproducible.sh "$GITHUB_REF_NAME"

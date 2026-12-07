@@ -30,10 +30,12 @@ jobs:
       - name: ShellCheck the installer
         run: |
           shellcheck --version
-          shellcheck -S style scripts/install.sh
+          shellcheck -S style scripts/install.sh scripts/verify-reproducible.sh
 
       - name: Bash syntax check
-        run: bash -n scripts/install.sh
+        run: |
+          bash -n scripts/install.sh
+          bash -n scripts/verify-reproducible.sh
 
       - name: actionlint the workflows
         # Uses the runner's shellcheck for the run: blocks too.
