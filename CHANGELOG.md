@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.11 - 2026-12-07
 
 ### Changed
 - Docs: `CONTRIBUTING.md` (build and test commands, pull request process, test policy for new behaviour, code style) and GitHub issue forms for bug reports and feature requests; security reports link to private reporting.
