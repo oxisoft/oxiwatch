@@ -1,0 +1,31 @@
+#!/bin/sh
+# postrm for the oxiwatch .deb. "remove" keeps config, history and the
+# account; "purge" deletes them (config.json with its tokens, the SQLite
+# history, the GeoIP database and the oxiwatch system user).
+set -e
+
+if [ -d /run/systemd/system ]; then
+	systemctl --system daemon-reload >/dev/null || true
+fi
+
+if [ "$1" = "remove" ] && command -v deb-systemd-helper >/dev/null 2>&1; then
+	deb-systemd-helper mask oxiwatch.service >/dev/null || true
+fi
+
+if [ "$1" = "purge" ]; then
+	if command -v deb-systemd-helper >/dev/null 2>&1; then
+		deb-systemd-helper purge oxiwatch.service >/dev/null || true
+		deb-systemd-helper unmask oxiwatch.service >/dev/null || true
+	fi
+	rm -f /etc/oxiwatch/config.json
+	rmdir /etc/oxiwatch 2>/dev/null || true
+	rm -rf /var/lib/oxiwatch
+	if getent passwd oxiwatch >/dev/null; then
+		userdel oxiwatch >/dev/null 2>&1 || true
+	fi
+	if getent group oxiwatch >/dev/null; then
+		groupdel oxiwatch >/dev/null 2>&1 || true
+	fi
+fi
+
+exit 0

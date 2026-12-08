@@ -30,7 +30,8 @@ jobs:
       - name: ShellCheck the installer
         run: |
           shellcheck --version
-          shellcheck -S style scripts/install.sh scripts/verify-reproducible.sh
+          shellcheck -S style scripts/install.sh scripts/verify-reproducible.sh \
+            packaging/build-deb.sh packaging/test-deb.sh packaging/scripts/*
 
       - name: Bash syntax check
         run: |
@@ -51,6 +52,33 @@ jobs:
           sed -n '/^\[Unit\]$/,/^WantedBy=/p' scripts/install.sh > "$RUNNER_TEMP/oxiwatch-installer.service"
           systemd-analyze verify "$RUNNER_TEMP/oxiwatch-installer.service"
           systemd-analyze security --offline=true scripts/oxiwatch.service || true
+
+  deb:
+    # Builds the .deb exactly like release.yml does, then lints it with
+    # lintian and runs an install / remove / reinstall / purge test in a
+    # clean debian:stable container.
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Build linux/amd64 binary
+        run: go build -trimpath -buildvcs=true -ldflags "-X main.Version=0.0.0~ci" -o oxiwatch-linux-amd64 ./cmd/oxiwatch
+
+      - name: Build the .deb
+        run: packaging/build-deb.sh 0.0.0~ci amd64 oxiwatch-linux-amd64 dist
+
+      - name: lintian + install test in debian:stable
+        run: docker run --rm -v "$PWD:/src" -w /src debian:stable packaging/test-deb.sh dist/oxiwatch_0.0.0~ci_amd64.deb
 
   test:
     runs-on: ubuntu-latest

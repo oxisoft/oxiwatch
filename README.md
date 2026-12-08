@@ -37,6 +37,7 @@ It's a single Go binary, runs as a systemd service, stores history in SQLite, an
 - [OxiWatch and fail2ban](#oxiwatch-and-fail2ban)
 - [Requirements](#requirements)
 - [Quick install](#quick-install)
+- [Install from .deb](#install-from-deb)
 - [Upgrading](#upgrading)
 - [Install from source](#install-from-source)
 - [Configuration](#configuration)
@@ -127,6 +128,27 @@ After installation, check the service status:
 ```bash
 sudo systemctl status oxiwatch
 ```
+
+## Install from .deb
+
+Releases after v0.4.11 also ship a Debian package per architecture (`oxiwatch_X.Y.Z_amd64.deb`, `oxiwatch_X.Y.Z_arm64.deb`), for admins who want `apt`/`dpkg` to own the install. The package contains the same attested binary as the release (`/usr/bin/oxiwatch`), the hardened systemd unit, and `/etc/oxiwatch/config.json.example`. It creates the `oxiwatch` system user and the directories exactly like the installer, and enables the unit; it starts the service only once `/etc/oxiwatch/config.json` exists, since that file holds your tokens.
+
+```bash
+V=X.Y.Z; A=amd64   # or arm64
+curl -fsSLO "https://github.com/oxisoft/oxiwatch/releases/download/v$V/oxiwatch_${V}_$A.deb"
+curl -fsSLO "https://github.com/oxisoft/oxiwatch/releases/download/v$V/checksums.txt"
+sha256sum -c --ignore-missing checksums.txt
+gh attestation verify "oxiwatch_${V}_$A.deb" --repo oxisoft/oxiwatch   # optional, needs the GitHub CLI
+sudo apt install "./oxiwatch_${V}_$A.deb"
+
+# Configure, then start
+sudo install -m 600 -o oxiwatch -g oxiwatch /etc/oxiwatch/config.json.example /etc/oxiwatch/config.json
+sudo editor /etc/oxiwatch/config.json
+sudo oxiwatch config validate
+sudo systemctl start oxiwatch
+```
+
+Upgrade by installing the newer `.deb` the same way (not with `oxiwatch upgrade`, which would overwrite a file dpkg owns). `apt remove oxiwatch` keeps your config and login history; `apt purge oxiwatch` deletes `/etc/oxiwatch`, `/var/lib/oxiwatch` and the `oxiwatch` user. A server set up with the installer has its unit in `/etc/systemd/system`, which overrides the packaged one: remove `/usr/local/bin/oxiwatch` and that unit file before switching to the package. Every change to the packaging is built, checked with lintian and install/remove/purge-tested in a Debian container in CI.
 
 ## Upgrading
 

@@ -318,6 +318,7 @@ install -m 0600 -o oxiwatch -g oxiwatch "$WORK_DIR/config.json" "$CONFIG_DIR/con
 cat > "$WORK_DIR/oxiwatch.service" << 'EOF'
 [Unit]
 Description=OxiWatch SSH Login Monitor
+Documentation=https://oxiwatch.oxisoft.io https://github.com/oxisoft/oxiwatch
 After=network.target
 
 [Service]

@@ -246,6 +246,10 @@
       <div class="install" id="install">
         <div class="label"># Quick install (Debian / Ubuntu)</div>
         <pre><code>curl -fsSL https://raw.githubusercontent.com/oxisoft/oxiwatch/main/scripts/install.sh | sudo bash</code></pre>
+        <div class="label"># Or as a .deb package (releases after v0.4.11; amd64 or arm64)</div>
+        <pre><code>sha256sum -c --ignore-missing checksums.txt
+gh attestation verify oxiwatch_X.Y.Z_amd64.deb --repo oxisoft/oxiwatch
+sudo apt install ./oxiwatch_X.Y.Z_amd64.deb</code></pre>
       </div>
     </div>
   </section>

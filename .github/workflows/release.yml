@@ -36,9 +36,21 @@ jobs:
         run: |
           GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=true -ldflags "-X main.Version=${{ steps.version.outputs.VERSION }}" -o oxiwatch-linux-arm64 ./cmd/oxiwatch
 
-      - name: Generate checksums
+      # Debian packages carry the binaries above unchanged (packaging/).
+      - name: Build .deb packages
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
         run: |
-          sha256sum oxiwatch-linux-amd64 oxiwatch-linux-arm64 > checksums.txt
+          packaging/build-deb.sh "$VERSION" amd64 oxiwatch-linux-amd64 .
+          packaging/build-deb.sh "$VERSION" arm64 oxiwatch-linux-arm64 .
+          ls -l ./*.deb
+
+      - name: Generate checksums
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          sha256sum oxiwatch-linux-amd64 oxiwatch-linux-arm64 \
+            "oxiwatch_${VERSION}_amd64.deb" "oxiwatch_${VERSION}_arm64.deb" > checksums.txt
           cat checksums.txt
 
       # SPDX SBOM per binary, read from the Go build info embedded in it, so
@@ -80,6 +92,8 @@ jobs:
           subject-path: |
             oxiwatch-linux-amd64
             oxiwatch-linux-arm64
+            oxiwatch_${{ steps.version.outputs.VERSION }}_amd64.deb
+            oxiwatch_${{ steps.version.outputs.VERSION }}_arm64.deb
             checksums.txt
 
       # Ship the signed sigstore bundle with the release, so a download can be
@@ -98,6 +112,8 @@ jobs:
           files: |
             oxiwatch-linux-amd64
             oxiwatch-linux-arm64
+            oxiwatch_${{ steps.version.outputs.VERSION }}_amd64.deb
+            oxiwatch_${{ steps.version.outputs.VERSION }}_arm64.deb
             checksums.txt
             oxiwatch-v${{ steps.version.outputs.VERSION }}.intoto.jsonl
             oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json

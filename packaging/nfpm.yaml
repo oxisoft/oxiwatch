@@ -1,0 +1,57 @@
+# nfpm config for the OxiWatch .deb package. Do not call nfpm on this file
+# directly: packaging/build-deb.sh stages the inputs under dist/deb-stage/
+# (binary, systemd unit with the /usr/bin path, docs) and sets VERSION + ARCH.
+name: oxiwatch
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: none
+section: admin
+priority: optional
+maintainer: OxiSoft <info@oxisoft.io>
+vendor: OxiSoft
+homepage: https://oxiwatch.oxisoft.io
+license: MIT
+description: |-
+  Lightweight SSH login monitor with instant alerts
+  OxiWatch follows the systemd journal in real time and sends an alert for
+  every SSH login via Telegram, Matrix and/or email, plus a daily report of
+  failed attempts with GeoIP. History is kept in SQLite, Prometheus metrics
+  are optional. Single static Go binary, runs as an unprivileged system user
+  under a hardened systemd unit.
+recommends:
+  - systemd
+
+contents:
+  - src: dist/deb-stage/oxiwatch
+    dst: /usr/bin/oxiwatch
+    file_info:
+      mode: 0755
+  - src: dist/deb-stage/oxiwatch.service
+    dst: /usr/lib/systemd/system/oxiwatch.service
+    file_info:
+      mode: 0644
+  # Example only; the real config.json is written by the admin (it holds
+  # tokens) and is removed on purge, not on remove.
+  - src: docs/config.json.example
+    dst: /etc/oxiwatch/config.json.example
+    type: config
+    file_info:
+      mode: 0644
+  - src: dist/deb-stage/copyright
+    dst: /usr/share/doc/oxiwatch/copyright
+    file_info:
+      mode: 0644
+  - src: dist/deb-stage/changelog.gz
+    dst: /usr/share/doc/oxiwatch/changelog.gz
+    file_info:
+      mode: 0644
+  - src: packaging/lintian-overrides
+    dst: /usr/share/lintian/overrides/oxiwatch
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/scripts/postinst
+  preremove: packaging/scripts/prerm
+  postremove: packaging/scripts/postrm

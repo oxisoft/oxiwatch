@@ -1,0 +1,48 @@
+#!/bin/sh
+# postinst for the oxiwatch .deb: same account and directory layout as
+# scripts/install.sh, then enable the unit. The service is only (re)started
+# when /etc/oxiwatch/config.json exists, because it holds the admin's tokens
+# and the package cannot write it.
+set -e
+
+if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
+	if ! getent passwd oxiwatch >/dev/null; then
+		NOLOGIN=/usr/sbin/nologin
+		[ -x "$NOLOGIN" ] || NOLOGIN=/bin/false
+		useradd --system --user-group --no-create-home --home-dir /nonexistent --shell "$NOLOGIN" oxiwatch
+	fi
+
+	# Config readable only by root + oxiwatch, data owned by oxiwatch.
+	install -d -m 0750 -o root -g oxiwatch /etc/oxiwatch
+	install -d -m 0750 -o oxiwatch -g oxiwatch /var/lib/oxiwatch
+	if [ -f /etc/oxiwatch/config.json ]; then
+		chown oxiwatch:oxiwatch /etc/oxiwatch/config.json
+		chmod 0600 /etc/oxiwatch/config.json
+	fi
+
+	if command -v deb-systemd-helper >/dev/null 2>&1; then
+		deb-systemd-helper unmask oxiwatch.service >/dev/null || true
+		if deb-systemd-helper --quiet was-enabled oxiwatch.service; then
+			deb-systemd-helper enable oxiwatch.service >/dev/null || true
+		else
+			deb-systemd-helper update-state oxiwatch.service >/dev/null || true
+			# First install: enable it, like the installer does.
+			[ -n "$2" ] || deb-systemd-helper enable oxiwatch.service >/dev/null || true
+		fi
+	fi
+
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+		if [ -f /etc/oxiwatch/config.json ]; then
+			deb-systemd-invoke restart oxiwatch.service >/dev/null || true
+		fi
+	fi
+
+	if [ ! -f /etc/oxiwatch/config.json ]; then
+		echo "oxiwatch: no /etc/oxiwatch/config.json yet. Create it from"
+		echo "  /etc/oxiwatch/config.json.example (chown oxiwatch:oxiwatch, chmod 600),"
+		echo "  check it with 'oxiwatch config validate', then: systemctl start oxiwatch"
+	fi
+fi
+
+exit 0

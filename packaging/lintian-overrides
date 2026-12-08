@@ -1,0 +1,8 @@
+# The packaged binary is byte for byte the attested, reproducible release
+# binary (see checksums.txt and scripts/verify-reproducible.sh): stripping it
+# would break that link, and a CGO-free Go binary is static by design.
+oxiwatch: unstripped-binary-or-object [usr/bin/oxiwatch]
+oxiwatch: statically-linked-binary [usr/bin/oxiwatch]
+# Native package: changelog.gz is the upstream CHANGELOG.md (Markdown), not
+# a Debian-format changelog.
+oxiwatch: syntax-error-in-debian-changelog "not a Debian changelog" [usr/share/doc/oxiwatch/changelog.gz:1]
