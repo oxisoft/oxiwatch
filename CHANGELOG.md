@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.12 - 2026-12-09
 
 ### Added
 - Debian packages: every release ships `oxiwatch_X.Y.Z_amd64.deb` and `oxiwatch_X.Y.Z_arm64.deb` (built with nfpm from `packaging/`), listed in `checksums.txt` and covered by the signed build provenance like the binaries. The package installs the unchanged release binary as `/usr/bin/oxiwatch`, the hardened unit and an example config, creates the `oxiwatch` user and directories like the installer, enables the unit and starts it once `/etc/oxiwatch/config.json` exists. `remove` keeps config and history, `purge` deletes them and the user. CI builds the package on every push, runs lintian (no errors allowed) and an install, remove, reinstall and purge test in a clean `debian:stable` container. README and website: "Install from .deb".
