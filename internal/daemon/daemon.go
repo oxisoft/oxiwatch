@@ -31,7 +31,7 @@ type Daemon struct {
 	notifier  *notifier.Manager
 	scheduler *scheduler.Scheduler
 	geoip     *geoip.Resolver
-	geoUpdate *geoip.Updater
+	geoUpdate geoUpdater
 	report    *report.Generator
 	metrics   *metrics.Metrics
 	version   string
@@ -41,6 +41,14 @@ type Daemon struct {
 	configPath string
 	reloadMu   sync.Mutex
 	cfgStamp   fileStamp
+}
+
+// geoUpdater is the part of *geoip.Updater the daemon uses; tests replace it
+// so the GeoIP download paths run without network access.
+type geoUpdater interface {
+	DatabaseExists() bool
+	NeedsUpdate() (bool, error)
+	Update() error
 }
 
 // QuietPollInterval is how often the daemon checks config.json for changes

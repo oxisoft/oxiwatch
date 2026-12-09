@@ -12,11 +12,14 @@ import (
 
 	"github.com/oxisoft/oxiwatch/internal/config"
 	"github.com/oxisoft/oxiwatch/internal/journal"
+	"github.com/oxisoft/oxiwatch/internal/notifier"
 )
 
 func TestMain(m *testing.M) {
 	// Never signal a real oxiwatch service from the tests.
 	notifyDaemon = func(io.Writer) {}
+	// Never ask the real public-IP services (send-test builds a notifier).
+	notifier.PublicIPEndpoints = nil
 	os.Exit(m.Run())
 }
 

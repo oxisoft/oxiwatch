@@ -178,16 +178,17 @@ func message(subject, htmlBody string) Message {
 	return Message{Subject: subject, HTML: htmlBody, Text: htmlToText(htmlBody)}
 }
 
-func buildServerInfo(serverName string) string {
-	ipv4 := getPublicIP("https://api.ipify.org")
-	ipv6 := getPublicIP("https://api6.ipify.org")
+// PublicIPEndpoints are asked once at startup for the server's public IPv4
+// and IPv6 address, shown next to the server name in every message. An
+// endpoint that fails is skipped. Tests replace the list to stay offline.
+var PublicIPEndpoints = []string{"https://api.ipify.org", "https://api6.ipify.org"}
 
+func buildServerInfo(serverName string) string {
 	var ips []string
-	if ipv4 != "" {
-		ips = append(ips, ipv4)
-	}
-	if ipv6 != "" {
-		ips = append(ips, ipv6)
+	for _, endpoint := range PublicIPEndpoints {
+		if ip := getPublicIP(endpoint); ip != "" {
+			ips = append(ips, ip)
+		}
 	}
 	if len(ips) > 0 {
 		return fmt.Sprintf("%s (%s)", serverName, strings.Join(ips, ", "))
