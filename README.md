@@ -9,7 +9,7 @@
 Know the moment someone logs into your server over SSH, and get a daily report of every brute-force attempt that didn't get in.
 
 [![CI](https://github.com/oxisoft/oxiwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/oxisoft/oxiwatch/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-83.6%25-green)](https://github.com/oxisoft/oxiwatch/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/badge/coverage-87.3%25-green)](https://github.com/oxisoft/oxiwatch/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/oxisoft/oxiwatch/badge)](https://scorecard.dev/viewer/?uri=github.com/oxisoft/oxiwatch)
 [![Latest release](https://img.shields.io/github/v/release/oxisoft/oxiwatch?sort=semver&color=2ea44f)](https://github.com/oxisoft/oxiwatch/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
