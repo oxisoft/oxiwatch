@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.13 - 2026-12-10
 
 ### Added
 - Manual page `oxiwatch(1)` (`man oxiwatch`): every command and flag, configuration keys, environment, files and exit status. The .deb installs it as `/usr/share/man/man1/oxiwatch.1.gz` (lintian no longer reports `no-manual-page`); releases ship it as `oxiwatch.1.gz`, listed in `checksums.txt` and the signed provenance, and `install.sh` installs it to `/usr/local/share/man/man1` after checking its checksum (skipped for older releases without it). A test fails when a command or flag of `oxiwatch help` is missing from the page; CI lints the page with mandoc and groff and checks the installed page in the .deb test.
