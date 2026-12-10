@@ -131,7 +131,7 @@ sudo systemctl status oxiwatch
 
 ## Install from .deb
 
-Releases after v0.4.11 also ship a Debian package per architecture (`oxiwatch_X.Y.Z_amd64.deb`, `oxiwatch_X.Y.Z_arm64.deb`), for admins who want `apt`/`dpkg` to own the install. The package contains the same attested binary as the release (`/usr/bin/oxiwatch`), the hardened systemd unit, and `/etc/oxiwatch/config.json.example`. It creates the `oxiwatch` system user and the directories exactly like the installer, and enables the unit; it starts the service only once `/etc/oxiwatch/config.json` exists, since that file holds your tokens.
+Releases after v0.4.11 also ship a Debian package per architecture (`oxiwatch_X.Y.Z_amd64.deb`, `oxiwatch_X.Y.Z_arm64.deb`), for admins who want `apt`/`dpkg` to own the install. The package contains the same attested binary as the release (`/usr/bin/oxiwatch`), the hardened systemd unit, `/etc/oxiwatch/config.json.example` and the `oxiwatch(1)` manual page (`man oxiwatch`). It creates the `oxiwatch` system user and the directories exactly like the installer, and enables the unit; it starts the service only once `/etc/oxiwatch/config.json` exists, since that file holds your tokens.
 
 ```bash
 V=X.Y.Z; A=amd64   # or arm64
@@ -352,6 +352,8 @@ edited list is invalid, the daemon logs an error and keeps using the previous li
 settings still need `systemctl restart oxiwatch`.
 
 ## Usage
+
+`oxiwatch help` lists the commands; `man oxiwatch` has the full reference (installed by the .deb and, for releases after v0.4.12, by the installer).
 
 ```bash
 # Run daemon in foreground

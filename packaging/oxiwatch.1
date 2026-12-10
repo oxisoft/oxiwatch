@@ -1,0 +1,263 @@
+.\" Manual page for oxiwatch(1). Hand-written roff; keep it in sync with the
+.\" usage text in cmd/oxiwatch/main.go (TestManPageCoversUsage enforces it).
+.\" Check: groff -man -ww -z packaging/oxiwatch.1 && mandoc -T lint packaging/oxiwatch.1
+.TH OXIWATCH 1 "2026-12-10" "oxiwatch" "User Commands"
+.SH NAME
+oxiwatch \- SSH login monitor with Telegram, Matrix and email alerts
+.SH SYNOPSIS
+.B oxiwatch
+.I command
+.RI [ options ]
+.SH DESCRIPTION
+.B oxiwatch
+follows the systemd journal in real time and sends an alert for every
+successful SSH login through Telegram, Matrix and/or email.
+Failed attempts are stored and summarised once a day in a report with the
+country and city of each source address (GeoIP, using the free DB\-IP Lite
+database).
+History is kept in a local SQLite database; an optional Prometheus
+endpoint exposes counters.
+Addresses on the quiet list send no instant alert but are still stored and
+counted.
+.PP
+The daemon normally runs as the unprivileged
+.B oxiwatch
+user under the hardened systemd unit
+.BR oxiwatch.service ,
+reading the journal through the
+.B systemd\-journal
+group.
+The other commands read the same configuration and database, so run them
+with
+.B sudo
+(or as a member of the
+.B oxiwatch
+group) on a server where the configuration is not world readable.
+.SH COMMANDS
+.TP
+.BR daemon " [" \-f | \-\-foreground ]
+Run the monitoring daemon.
+The systemd unit starts it as
+.BR "oxiwatch daemon \-\-foreground" .
+On
+.B SIGHUP
+or a change of the configuration file the daemon reloads the quiet list;
+other settings need a restart.
+.TP
+.B stats today
+Show today's statistics.
+.TP
+\fBstats report\fR [\fB\-d\fR \fIN\fR]
+Generate the report for the last
+.I N
+days (default 1), the same text as the daily report.
+.TP
+\fBstats logins\fR [\fB\-d\fR \fIN\fR]
+Show successful logins of the last
+.I N
+days (default 7), with the quiet list label of quiet logins.
+.TP
+\fBjournal test\fR [\fB\-n\fR \fIN\fR]
+Diagnostic: read the last
+.I N
+journal entries (default 50) and show how they are parsed.
+.TP
+.B geoip update
+Download or update the GeoIP database.
+.TP
+.B geoip status
+Show the GeoIP database path, size, type and build date.
+.TP
+.BI "geoip lookup " ip
+Look up one address and print the result verbosely, to troubleshoot
+location detection.
+.TP
+.B quiet list
+Show the quiet list (logins that send no alert): number, address, user,
+label, expiry and last match.
+.TP
+\fBquiet add\fR \fIip\fR|\fIcidr\fR [\fB\-\-user\fR \fIU\fR] [\fB\-\-label\fR \fIL\fR] [\fB\-\-expires\fR \fI30d\fR|\fIYYYY\-MM\-DD\fR]
+Add an address or range to the quiet list, optionally only for user
+.IR U ,
+with a label, and with an expiry given as a duration in days or a date.
+The entry is written to the configuration file and a running daemon picks
+it up.
+.TP
+\fBquiet remove\fR \fIn\fR|\fIip\fR|\fIlabel\fR
+Remove quiet list entries by the number shown by
+.BR "quiet list" ,
+by address or by label.
+.TP
+.B quiet prune
+Remove expired quiet list entries.
+.TP
+\fBquiet check\fR \fIip\fR [\fB\-\-user\fR \fIU\fR]
+Show whether a login from
+.I ip
+(as user
+.IR U )
+would be quiet or would send an alert.
+.TP
+.B cleanup
+Run the retention cleanup now (records older than
+.B retention_days
+are deleted).
+.TP
+.B config validate
+Validate the configuration file.
+.TP
+.B config show
+Show the active configuration, with secrets masked.
+.TP
+.B send\-test
+Send a test message to every configured channel.
+.TP
+.B upgrade
+Download the latest release, verify its checksum and replace the running
+binary.
+Do not use it when
+.B oxiwatch
+was installed from the Debian package: there, install the newer .deb
+instead, since the binary is a file dpkg owns.
+.TP
+.B version
+Show the version.
+.TP
+.B help
+Show the usage summary.
+.SH CONFIGURATION
+The configuration is a JSON file, by default
+.IR /etc/oxiwatch/config.json ,
+mode 0600, owned by
+.BR oxiwatch .
+At least one notification channel must be configured.
+The main keys:
+.TP
+.BR telegram_bot_token ", " telegram_chat_id
+Telegram channel.
+.TP
+.BR matrix_homeserver ", " matrix_room_id ", " matrix_access_token
+Matrix channel.
+.TP
+.BR email_smtp_url ", " email_from ", " email_to ", " email_username ", " email_password
+Email channel.
+.TP
+.BR telegram_enabled ", " matrix_enabled ", " email_enabled
+Switch a configured channel off without removing its credentials.
+.TP
+.BR server_name ", " timezone
+Name shown in notifications (default: the host name) and the IANA time
+zone of the timestamps (default UTC).
+.TP
+.BR geoip_enabled ", " geoip_database_path
+GeoIP lookup (default on) and the database file.
+.TP
+.B database_path
+SQLite database with the login history.
+.TP
+.BR daily_report_enabled ", " daily_report_time ", " daily_report_timezone
+Daily report of failed attempts (default on, 08:00 UTC).
+.TP
+.B retention_days
+Days to keep records (default 90).
+.TP
+.B log_level
+debug, info, warn or error (default info).
+.TP
+.BR metrics_enabled ", " metrics_listen
+Prometheus
+.I /metrics
+endpoint (default off, 127.0.0.1:9184).
+.TP
+.B quiet_ips
+Quiet list entries
+.RB ( ip ,
+.BR user ,
+.BR label ,
+.BR expires ),
+managed with
+.BR "oxiwatch quiet" .
+.PP
+Every key except
+.B quiet_ips
+can be overridden by an environment variable with the
+.B OXIWATCH_
+prefix, for example
+.BR OXIWATCH_TELEGRAM_BOT_TOKEN .
+The full option list with defaults is in the README and in the example
+configuration.
+.SH ENVIRONMENT
+.TP
+.B OXIWATCH_CONFIG
+Path of the configuration file (default
+.IR /etc/oxiwatch/config.json ).
+.TP
+.BI OXIWATCH_ KEY
+Override one configuration key, see
+.BR CONFIGURATION .
+.SH FILES
+.TP
+.I /etc/oxiwatch/config.json
+Configuration, holds the channel secrets.
+.TP
+.I /etc/oxiwatch/config.json.example
+Example configuration (Debian package).
+.TP
+.I /var/lib/oxiwatch/oxiwatch.db
+Login history (SQLite).
+.TP
+.I /var/lib/oxiwatch/dbip\-city\-lite.mmdb
+GeoIP database.
+.TP
+.I /usr/lib/systemd/system/oxiwatch.service
+Systemd unit of the Debian package.
+.TP
+.I /etc/systemd/system/oxiwatch.service
+Systemd unit written by the installer script.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Error: invalid or missing configuration, database or network failure, a
+failed lookup, an unknown command or wrong arguments.
+.TP
+.B 2
+Invalid command line flags.
+.SH EXAMPLES
+Check the configuration and send a test alert:
+.PP
+.RS
+.nf
+sudo oxiwatch config validate
+sudo oxiwatch send\-test
+.fi
+.RE
+.PP
+No alerts for one user from the home address:
+.PP
+.RS
+.nf
+sudo oxiwatch quiet add 203.0.113.7 \-\-user alex \-\-label "Alex home"
+.fi
+.RE
+.PP
+Failed attempts of the last week:
+.PP
+.RS
+.nf
+sudo oxiwatch stats report \-d 7
+.fi
+.RE
+.SH SEE ALSO
+.BR journalctl (1),
+.BR systemctl (1),
+.BR sshd (8)
+.PP
+Website: https://oxiwatch.oxisoft.io
+.br
+Source and documentation: https://github.com/oxisoft/oxiwatch
+.SH AUTHORS
+OxiSoft <info@oxisoft.io>.
+OxiWatch is free software under the MIT License.

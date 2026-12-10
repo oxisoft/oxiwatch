@@ -46,6 +46,7 @@ grep -q '^ExecStart=/usr/bin/oxiwatch ' "$STAGE/oxiwatch.service" \
 
 # Fixed mtime so the compressed changelog does not change between builds.
 gzip -9 -n -c CHANGELOG.md > "$STAGE/changelog.gz"
+gzip -9 -n -c packaging/oxiwatch.1 > "$STAGE/oxiwatch.1.gz"
 
 {
 	echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/"

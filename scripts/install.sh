@@ -7,6 +7,7 @@ umask 077
 
 REPO="oxisoft/oxiwatch"
 INSTALL_DIR="/usr/local/bin"
+MAN_DIR="/usr/local/share/man/man1"
 CONFIG_DIR="/etc/oxiwatch"
 DATA_DIR="/var/lib/oxiwatch"
 CURL=(curl -fsSL --proto '=https' --tlsv1.2 --retry 3)
@@ -96,6 +97,28 @@ install -d -m 0750 -o oxiwatch -g oxiwatch "$DATA_DIR"
 
 # Install binary
 install -m 0755 -o root -g root "$WORK_DIR/$ASSET" "$INSTALL_DIR/oxiwatch"
+
+# Manual page (releases after v0.4.12 ship oxiwatch.1.gz, listed in
+# checksums.txt) into /usr/local/share/man/man1 when /usr/local/share/man
+# exists. Optional: skipped when the release has none or the checksum does
+# not match; the install goes on without it.
+install_man_page() {
+  [ -d "${MAN_DIR%/man1}" ] || return 0
+  grep -E "^[0-9a-f]{64}  oxiwatch\.1\.gz\$" "$WORK_DIR/checksums.txt" > "$WORK_DIR/man.sha256" || return 0
+  "${CURL[@]}" -o "$WORK_DIR/oxiwatch.1.gz" "$BASE_URL/oxiwatch.1.gz" || {
+    echo "Note: man page download failed, skipped."
+    return 0
+  }
+  if ! (cd "$WORK_DIR" && sha256sum -c --quiet man.sha256); then
+    echo "Note: man page checksum mismatch, skipped."
+    return 0
+  fi
+  install -d -m 0755 "$MAN_DIR"
+  install -m 0644 -o root -g root "$WORK_DIR/oxiwatch.1.gz" "$MAN_DIR/oxiwatch.1.gz"
+  if command -v mandb >/dev/null 2>&1; then mandb -q 2>/dev/null || true; fi
+  echo "Man page: $MAN_DIR/oxiwatch.1.gz (man oxiwatch)"
+}
+install_man_page
 
 # Validate bot token format (number:alphanumeric)
 validate_token() {

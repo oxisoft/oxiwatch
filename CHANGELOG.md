@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Manual page `oxiwatch(1)` (`man oxiwatch`): every command and flag, configuration keys, environment, files and exit status. The .deb installs it as `/usr/share/man/man1/oxiwatch.1.gz` (lintian no longer reports `no-manual-page`); releases ship it as `oxiwatch.1.gz`, listed in `checksums.txt` and the signed provenance, and `install.sh` installs it to `/usr/local/share/man/man1` after checking its checksum (skipped for older releases without it). A test fails when a command or flag of `oxiwatch help` is missing from the page; CI lints the page with mandoc and groff and checks the installed page in the .deb test.
+
 ### Changed
 - Tests: the alert delivery paths are covered without network access. Email `Send` runs against a local fake SMTP server (success with and without AUTH, default subject, rejected credentials, rejected recipient, dial error); the public-IP lookup and server info run against local HTTP servers; the daemon's GeoIP first download and monthly update (not due, check error, download error keeps the old database, new database swapped in, broken download reported) run with a fake updater and a generated test database (`internal/geoip/geoiptest`). The public-IP endpoints are now a package variable, so no test asks ipify any more. Coverage: notifier 72.5% to 95.2%, daemon 74.9% to 87.7%. No behaviour change.
 

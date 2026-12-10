@@ -2,9 +2,10 @@
 # Lint and install-test an OxiWatch .deb inside a throwaway Debian container
 # (CI runs it in debian:stable; locally: docker run --rm -v "$PWD:/src" -w /src
 # debian:stable packaging/test-deb.sh dist/oxiwatch_<ver>_amd64.deb).
-# Checks: lintian has no errors; install creates the account, the directory
-# permissions and an enabled unit that systemd-analyze accepts; remove keeps
-# config + data; purge removes config, data and the account.
+# Checks: lintian has no errors and no no-manual-page tag; install creates the
+# account, the directory permissions, the oxiwatch(1) man page and an enabled
+# unit that systemd-analyze accepts; remove keeps config + data; purge removes
+# config, data and the account.
 set -euo pipefail
 
 DEB="${1:?usage: $0 <file.deb>}"
@@ -20,7 +21,9 @@ apt-get install -y -qq --no-install-recommends lintian systemd >/dev/null
 
 step "lintian"
 lintian --version
-lintian --fail-on error --display-info --info "$DEB"
+LINTIAN_OUT="$(mktemp)"
+lintian --fail-on error --display-info --info "$DEB" | tee "$LINTIAN_OUT"
+! grep -q 'no-manual-page' "$LINTIAN_OUT" || fail "lintian: no-manual-page"
 
 step "install"
 apt-get install -y -qq "$DEB"
@@ -31,6 +34,9 @@ oxiwatch version
 [ "$(stat -c '%a %U:%G' /var/lib/oxiwatch)" = "750 oxiwatch:oxiwatch" ] || fail "/var/lib/oxiwatch perms"
 [ -L /etc/systemd/system/multi-user.target.wants/oxiwatch.service ] || fail "unit not enabled"
 [ -f /etc/oxiwatch/config.json.example ] || fail "example config missing"
+grep -qx /usr/share/man/man1/oxiwatch.1.gz /var/lib/dpkg/info/oxiwatch.list || fail "man page not in the package"
+[ -f /usr/share/man/man1/oxiwatch.1.gz ] || fail "man page not installed"
+zgrep -q '^\.TH OXIWATCH 1 ' /usr/share/man/man1/oxiwatch.1.gz || fail "man page is not oxiwatch(1)"
 grep -qx /etc/oxiwatch/config.json.example /var/lib/dpkg/info/oxiwatch.conffiles || fail "example is not a conffile"
 systemd-analyze verify /usr/lib/systemd/system/oxiwatch.service
 
@@ -39,6 +45,7 @@ cp /etc/oxiwatch/config.json.example /etc/oxiwatch/config.json
 touch /var/lib/oxiwatch/oxiwatch.db
 apt-get remove -y -qq oxiwatch
 [ ! -e /usr/bin/oxiwatch ] || fail "binary left after remove"
+[ ! -e /usr/share/man/man1/oxiwatch.1.gz ] || fail "man page left after remove"
 [ -f /etc/oxiwatch/config.json ] || fail "config.json removed on remove"
 [ -f /var/lib/oxiwatch/oxiwatch.db ] || fail "data removed on remove"
 getent passwd oxiwatch >/dev/null || fail "user removed on remove"

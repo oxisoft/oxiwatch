@@ -45,12 +45,18 @@ jobs:
           packaging/build-deb.sh "$VERSION" arm64 oxiwatch-linux-arm64 .
           ls -l ./*.deb
 
+      # The manual page as its own asset, for install.sh (the .deb carries
+      # its own copy). gzip -n: no name or mtime, so the bytes are stable.
+      - name: Man page
+        run: gzip -9 -n -c packaging/oxiwatch.1 > oxiwatch.1.gz
+
       - name: Generate checksums
         env:
           VERSION: ${{ steps.version.outputs.VERSION }}
         run: |
           sha256sum oxiwatch-linux-amd64 oxiwatch-linux-arm64 \
-            "oxiwatch_${VERSION}_amd64.deb" "oxiwatch_${VERSION}_arm64.deb" > checksums.txt
+            "oxiwatch_${VERSION}_amd64.deb" "oxiwatch_${VERSION}_arm64.deb" \
+            oxiwatch.1.gz > checksums.txt
           cat checksums.txt
 
       # SPDX SBOM per binary, read from the Go build info embedded in it, so
@@ -94,6 +100,7 @@ jobs:
             oxiwatch-linux-arm64
             oxiwatch_${{ steps.version.outputs.VERSION }}_amd64.deb
             oxiwatch_${{ steps.version.outputs.VERSION }}_arm64.deb
+            oxiwatch.1.gz
             checksums.txt
 
       # Ship the signed sigstore bundle with the release, so a download can be
@@ -114,6 +121,7 @@ jobs:
             oxiwatch-linux-arm64
             oxiwatch_${{ steps.version.outputs.VERSION }}_amd64.deb
             oxiwatch_${{ steps.version.outputs.VERSION }}_arm64.deb
+            oxiwatch.1.gz
             checksums.txt
             oxiwatch-v${{ steps.version.outputs.VERSION }}.intoto.jsonl
             oxiwatch-v${{ steps.version.outputs.VERSION }}-linux-amd64.sbom.json
