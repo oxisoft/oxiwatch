@@ -19,6 +19,11 @@ description: |-
   failed attempts with GeoIP. History is kept in SQLite, Prometheus metrics
   are optional. Single static Go binary, runs as an unprivileged system user
   under a hardened systemd unit.
+# ca-certificates: every HTTPS call (Telegram/Matrix alerts, update check,
+# GeoIP download) fails with "x509: certificate signed by unknown authority"
+# on a minimal Debian without the CA bundle.
+depends:
+  - ca-certificates
 recommends:
   - systemd
 

@@ -2,7 +2,8 @@
 # Lint and install-test an OxiWatch .deb inside a throwaway Debian container
 # (CI runs it in debian:stable; locally: docker run --rm -v "$PWD:/src" -w /src
 # debian:stable packaging/test-deb.sh dist/oxiwatch_<ver>_amd64.deb).
-# Checks: lintian has no errors and no no-manual-page tag; install creates the
+# Checks: Depends carries ca-certificates (HTTPS alerts need the CA bundle);
+# lintian has no errors and no no-manual-page tag; install creates the
 # account, the directory permissions, the oxiwatch(1) man page and an enabled
 # unit that systemd-analyze accepts; remove keeps config + data; purge removes
 # config, data and the account.
@@ -15,6 +16,12 @@ step() { echo "==> $*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 export DEBIAN_FRONTEND=noninteractive
+step "Depends: ca-certificates"
+dpkg-deb -f "$DEB" Depends | tee /dev/stderr | grep -qw ca-certificates || fail "Depends lacks ca-certificates"
+CA_BEFORE=no
+dpkg -s ca-certificates >/dev/null 2>&1 && CA_BEFORE=yes
+echo "ca-certificates preinstalled: $CA_BEFORE"
+
 step "tools"
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends lintian systemd >/dev/null
@@ -28,6 +35,8 @@ lintian --fail-on error --display-info --info "$DEB" | tee "$LINTIAN_OUT"
 step "install"
 apt-get install -y -qq "$DEB"
 dpkg -L oxiwatch
+dpkg -s ca-certificates | grep -qx 'Status: install ok installed' || fail "ca-certificates not installed with the .deb"
+[ -s /etc/ssl/certs/ca-certificates.crt ] || fail "CA bundle /etc/ssl/certs/ca-certificates.crt missing"
 oxiwatch version
 [[ "$(getent passwd oxiwatch)" == *:/nonexistent:* ]] || fail "oxiwatch user missing"
 [ "$(stat -c '%a %U:%G' /etc/oxiwatch)" = "750 root:oxiwatch" ] || fail "/etc/oxiwatch perms: $(stat -c '%a %U:%G' /etc/oxiwatch)"
