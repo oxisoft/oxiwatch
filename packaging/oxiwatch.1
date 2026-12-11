@@ -115,10 +115,14 @@ Send a test message to every configured channel.
 .B upgrade
 Download the latest release, verify its checksum and replace the running
 binary.
-Do not use it when
-.B oxiwatch
-was installed from the Debian package: there, install the newer .deb
-instead, since the binary is a file dpkg owns.
+When the installer put the manual page in
+.IR /usr/local/share/man/man1 ,
+refresh it too after checking its checksum; a failure there is only a
+warning.
+On a Debian package install (the binary is
+.I /usr/bin/oxiwatch
+and dpkg lists it) it refuses, writes nothing and prints the commands that
+install the newer .deb with apt, since the binary is a file dpkg owns.
 .TP
 .B version
 Show the version.

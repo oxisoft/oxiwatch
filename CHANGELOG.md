@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `oxiwatch upgrade` no longer overwrites the dpkg-owned `/usr/bin/oxiwatch` on a .deb install. It detects the package (binary at `/usr/bin/oxiwatch` and listed in `/var/lib/dpkg/info/oxiwatch.list`), writes nothing, exits non-zero and prints the `curl` + `sudo apt install ./oxiwatch_<version>_<arch>.deb` commands for the latest release. `oxiwatch version` prints the apt commands instead of "run 'sudo oxiwatch upgrade'" on such installs.
+- On installer installs, `oxiwatch upgrade` also refreshes the manual page `/usr/local/share/man/man1/oxiwatch.1.gz` from the release's `oxiwatch.1.gz`, checked against `checksums.txt`, when that page exists. A missing asset, download error or checksum mismatch keeps the old page and prints a warning; the binary upgrade still succeeds.
+
 ## v0.4.13 - 2026-12-10
 
 ### Added

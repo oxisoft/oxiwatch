@@ -148,16 +148,20 @@ sudo oxiwatch config validate
 sudo systemctl start oxiwatch
 ```
 
-Upgrade by installing the newer `.deb` the same way (not with `oxiwatch upgrade`, which would overwrite a file dpkg owns). `apt remove oxiwatch` keeps your config and login history; `apt purge oxiwatch` deletes `/etc/oxiwatch`, `/var/lib/oxiwatch` and the `oxiwatch` user. A server set up with the installer has its unit in `/etc/systemd/system`, which overrides the packaged one: remove `/usr/local/bin/oxiwatch` and that unit file before switching to the package. Every change to the packaging is built, checked with lintian and install/remove/purge-tested in a Debian container in CI.
+Upgrade by installing the newer `.deb` the same way. `oxiwatch upgrade` refuses on a .deb install (it would overwrite a file dpkg owns) and prints the exact `curl` + `apt install` commands for the latest release; `oxiwatch version` shows the same hint when an update is out. `apt remove oxiwatch` keeps your config and login history; `apt purge oxiwatch` deletes `/etc/oxiwatch`, `/var/lib/oxiwatch` and the `oxiwatch` user. A server set up with the installer has its unit in `/etc/systemd/system`, which overrides the packaged one: remove `/usr/local/bin/oxiwatch` and that unit file before switching to the package. Every change to the packaging is built, checked with lintian and install/remove/purge-tested in a Debian container in CI.
 
 ## Upgrading
 
-After the initial installation, OxiWatch can upgrade itself to the latest release:
+Installed with `install.sh` (binary in `/usr/local/bin`), OxiWatch upgrades itself to the latest release:
 
 ```bash
 sudo oxiwatch upgrade
 sudo systemctl restart oxiwatch
 ```
+
+The new binary is checked against the release's `checksums.txt` before it replaces the old one. When the installer put the manual page in `/usr/local/share/man/man1/oxiwatch.1.gz`, `upgrade` refreshes it too, also checksum-verified; a problem with the page is only a warning, the binary upgrade stands.
+
+Installed from the `.deb`, upgrade with apt instead (see [Install from .deb](#install-from-deb)): `oxiwatch upgrade` detects the package (the binary is `/usr/bin/oxiwatch` and dpkg lists it), writes nothing and prints the commands to run.
 
 Daily reports will notify you when a new version is available.
 

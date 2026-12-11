@@ -31,6 +31,13 @@ type Asset struct {
 type Checker struct {
 	currentVersion string
 	httpClient     *http.Client
+
+	// Install layout; fields so tests can point them at temp files.
+	executable func() (string, error) // the running binary (os.Executable)
+	debBinary  string                 // where the .deb installs the binary
+	dpkgList   string                 // dpkg's file list of the oxiwatch package
+	manPage    string                 // install.sh's manual page
+	stderr     io.Writer              // warnings (always printed)
 }
 
 func NewChecker(currentVersion string) *Checker {
@@ -39,6 +46,11 @@ func NewChecker(currentVersion string) *Checker {
 		httpClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},
+		executable: os.Executable,
+		debBinary:  defaultDebBinary,
+		dpkgList:   defaultDpkgList,
+		manPage:    defaultManPage,
+		stderr:     os.Stderr,
 	}
 }
 
@@ -162,6 +174,14 @@ func (c *Checker) Upgrade(verbose bool) error {
 		}
 	}
 
+	execPath, err := c.executablePath()
+	if err != nil {
+		return err
+	}
+	if detectInstall(execPath, c.debBinary, c.dpkgList) == InstallDeb {
+		return debRefusal(c.debBinary, latestVersion)
+	}
+
 	log("Fetching checksums...")
 	checksumURL, err := c.GetChecksumURL(release)
 	if err != nil {
@@ -194,15 +214,6 @@ func (c *Checker) Upgrade(verbose bool) error {
 
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("download failed with status %d", resp.StatusCode)
-	}
-
-	execPath, err := os.Executable()
-	if err != nil {
-		return fmt.Errorf("failed to get executable path: %w", err)
-	}
-	execPath, err = filepath.EvalSymlinks(execPath)
-	if err != nil {
-		return fmt.Errorf("failed to resolve symlinks: %w", err)
 	}
 
 	execDir := filepath.Dir(execPath)
@@ -246,8 +257,77 @@ func (c *Checker) Upgrade(verbose bool) error {
 		return fmt.Errorf("failed to replace binary: %w", err)
 	}
 
+	// The binary is replaced: from here on nothing fails the upgrade.
+	switch updated, err := c.refreshManPage(release, checksums); {
+	case err != nil:
+		fmt.Fprintf(c.stderr, "Warning: manual page not refreshed (%s kept): %v\n", c.manPage, err)
+	case updated:
+		log("Manual page refreshed: %s", c.manPage)
+	}
+
 	log("Upgrade complete")
 	return nil
+}
+
+// refreshManPage replaces install.sh's manual page with the release's
+// oxiwatch.1.gz after checking it against checksums.txt. It does nothing
+// (false, nil) when no page is installed there: the .deb has its own, and a
+// system without /usr/local/share/man never got one. On any error the old
+// page stays untouched.
+func (c *Checker) refreshManPage(release *Release, checksums map[string]string) (bool, error) {
+	if _, err := os.Stat(c.manPage); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	expected, ok := checksums[manPageAsset]
+	if !ok {
+		return false, fmt.Errorf("release has no checksum for %s", manPageAsset)
+	}
+	var url string
+	for _, a := range release.Assets {
+		if a.Name == manPageAsset {
+			url = a.BrowserDownloadURL
+		}
+	}
+	if url == "" {
+		return false, fmt.Errorf("release has no %s", manPageAsset)
+	}
+
+	resp, err := c.httpClient.Get(url)
+	if err != nil {
+		return false, fmt.Errorf("download: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("download failed with status %d", resp.StatusCode)
+	}
+	// A gzipped man page is a few KB; cap it so a bad response cannot fill the disk.
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return false, fmt.Errorf("download: %w", err)
+	}
+	sum := sha256.Sum256(body)
+	if got := hex.EncodeToString(sum[:]); got != expected {
+		return false, fmt.Errorf("checksum mismatch: expected %s, got %s", expected, got)
+	}
+
+	tmp := filepath.Join(filepath.Dir(c.manPage), ".oxiwatch.1.gz.new")
+	if err := os.WriteFile(tmp, body, 0o644); err != nil {
+		os.Remove(tmp)
+		return false, err
+	}
+	// WriteFile honours the umask; the page must be world-readable.
+	if err := os.Chmod(tmp, 0o644); err != nil {
+		os.Remove(tmp)
+		return false, err
+	}
+	if err := os.Rename(tmp, c.manPage); err != nil {
+		os.Remove(tmp)
+		return false, err
+	}
+	return true, nil
 }
 
 func compareVersions(v1, v2 string) int {

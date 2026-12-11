@@ -570,7 +570,7 @@ func (c *cli) runVersion() error {
 
 	if available {
 		fmt.Fprintf(c.stdout, "\nUpdate available: %s -> %s\n", Version, latest)
-		fmt.Fprintln(c.stdout, "Run 'sudo oxiwatch upgrade' to update")
+		fmt.Fprint(c.stdout, checker.UpgradeHint(latest))
 	}
 	return nil
 }
@@ -592,6 +592,10 @@ func (c *cli) runUpgrade() error {
 	fmt.Fprintf(c.stdout, "Upgrading from %s to %s...\n\n", Version, latest)
 
 	if err := checker.Upgrade(true); err != nil {
+		if errors.Is(err, version.ErrPackageManaged) {
+			// Nothing was written; the message carries the apt commands.
+			return failRaw("%v", err)
+		}
 		return fail("upgrade failed: %v", err)
 	}
 
