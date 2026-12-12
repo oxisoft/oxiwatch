@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Tests: the CLI commands `version`, `upgrade` (check error, already latest, failed upgrade that writes nothing), `journal test` (fake `journalctl`), `send-test` (local fake Matrix server, success and rejection), `geoip lookup` with a generated database, the daemon start-up error and the systemd reload of the quiet list are covered without network access; the daily report's update notice, HTML escaping and database errors are covered too. Coverage: cmd/oxiwatch 76.0% to 89.6%, internal/report 81.0% to 96.0%. CI now fails when total coverage drops below 85% (CONTRIBUTING.md). No behaviour change.
+
 ## v0.4.14 - 2026-12-11
 
 ### Fixed

@@ -121,6 +121,17 @@ jobs:
           echo "pct=$pct" >> "$GITHUB_OUTPUT"
           echo "Total coverage: ${pct}%"
 
+      - name: Enforce coverage floor
+        env:
+          PCT: ${{ steps.cov.outputs.pct }}
+          FLOOR: "85"  # see CONTRIBUTING.md; raise it, never lower it without a reason
+        run: |
+          if awk -v p="$PCT" -v f="$FLOOR" 'BEGIN { exit !(p + 0 < f + 0) }'; then
+            echo "::error::Total coverage ${PCT}% is below the ${FLOOR}% floor"
+            exit 1
+          fi
+          echo "Total coverage ${PCT}% meets the ${FLOOR}% floor"
+
       - name: Update coverage badge in README
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

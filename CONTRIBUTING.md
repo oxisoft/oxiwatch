@@ -57,7 +57,9 @@ downloads are faked in the tests.
   the same pull request: a unit test next to the code (`*_test.go`), and a fuzz seed in
   `testdata/fuzz` when you touch the log parser or the quiet list. A bug fix should include a
   test that fails without the fix. Pull requests that lower coverage of the changed package
-  without a reason will be asked for tests.
+  without a reason will be asked for tests. CI fails when the total statement coverage
+  (`go test -coverprofile` over `./...`) drops below **85%**; the floor sits a little under the
+  current value and is only ever raised.
 - **Code style:** standard Go. Code must be `gofmt`-formatted and pass `go vet`,
   [staticcheck](https://staticcheck.dev) and [govulncheck](https://go.dev/blog/govulncheck);
   CI runs all of them, plus CodeQL, on every pull request. Fix warnings rather than silencing
