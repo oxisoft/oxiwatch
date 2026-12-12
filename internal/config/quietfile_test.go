@@ -26,6 +26,11 @@ func writeTemp(t *testing.T, content string, mode os.FileMode) string {
 	if err := os.WriteFile(p, []byte(content), mode); err != nil {
 		t.Fatal(err)
 	}
+	// WriteFile's mode is masked by the umask (077 would turn 0640 into 0600);
+	// set it explicitly so mode assertions do not depend on the caller's umask.
+	if err := os.Chmod(p, mode); err != nil {
+		t.Fatal(err)
+	}
 	return p
 }
 

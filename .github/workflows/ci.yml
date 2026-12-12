@@ -114,6 +114,11 @@ jobs:
       - name: Test with coverage
         run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
 
+      - name: Test under umask 077
+        # Servers often run with a strict umask; file-mode assertions must not
+        # depend on the runner's default 022 (OW-57).
+        run: bash -c 'umask 077 && go test -count=1 ./...'
+
       - name: Compute total coverage
         id: cov
         run: |
