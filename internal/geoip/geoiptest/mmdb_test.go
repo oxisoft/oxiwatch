@@ -32,3 +32,17 @@ func TestBuildMMDBIsReadable(t *testing.T) {
 		t.Errorf("DatabaseType = %q", db.Metadata.DatabaseType)
 	}
 }
+
+// TestBuildMMDBPassesVerify keeps the hand-built test database valid under
+// maxminddb-golang's full metadata and search tree checks (v2.10.0 made
+// Open/OpenBytes reject bad or missing metadata).
+func TestBuildMMDBPassesVerify(t *testing.T) {
+	db, err := maxminddb.OpenBytes(BuildMMDB("Poland", "Bialystok"))
+	if err != nil {
+		t.Fatalf("OpenBytes: %v", err)
+	}
+	defer db.Close()
+	if err := db.Verify(); err != nil {
+		t.Fatalf("Verify: %v", err)
+	}
+}
