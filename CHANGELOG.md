@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.15 - 2026-12-16
 
 ### Changed
 - Dependencies: maxminddb-golang v2.9.1 to v2.10.0 (stricter database metadata checks on open), golang.org/x/sys v0.50.0 to v0.51.0. The generated test GeoIP database now has to pass the library's full `Verify` check.
