@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"os"
 	"strings"
@@ -426,6 +427,13 @@ func (c *cli) runGeoIPLookup(args []string) error {
 	resolver, err := geoip.NewResolver(cfg.GeoIPDatabasePath)
 	if err != nil {
 		fmt.Fprintf(w, "\nFAILED to open database: %v\n", err)
+		if errors.Is(err, fs.ErrPermission) {
+			// The production database is root-owned with mode 0600: the
+			// file is fine, this user just cannot read it.
+			fmt.Fprintln(w, "Permission denied: the database is not readable by this user.")
+			fmt.Fprintln(w, "Run the command with sudo: 'sudo oxiwatch geoip lookup "+ip+"'.")
+			return exitCode(1)
+		}
 		fmt.Fprintln(w, "The database is likely corrupt or truncated.")
 		fmt.Fprintln(w, "Run 'sudo oxiwatch geoip update' to re-download it.")
 		return exitCode(1)

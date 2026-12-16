@@ -239,6 +239,33 @@ func TestGeoIPCLI(t *testing.T) {
 	mustContain(t, r.out, "Database size:", "FAILED to open database", "corrupt or truncated")
 }
 
+// TestGeoIPLookupUnreadableDB: a root-owned 0600 database read by a normal
+// user is not corrupt; the CLI must point to sudo, not to a re-download (OW-63).
+func TestGeoIPLookupUnreadableDB(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads a mode 000 file")
+	}
+	db := filepath.Join(t.TempDir(), "dbip.mmdb")
+	if err := os.WriteFile(db, []byte("not an mmdb file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(db, 0); err != nil {
+		t.Fatal(err)
+	}
+	cfgPath := writeConfig(t, map[string]any{"geoip_database_path": db})
+
+	r := runCLIFull(t, cfgPath, "geoip", "lookup", "192.0.2.1")
+	if r.code != 1 {
+		t.Errorf("lookup with unreadable db: exit %d, want 1", r.code)
+	}
+	mustContain(t, r.out, "FAILED to open database", "Permission denied", "sudo oxiwatch geoip lookup 192.0.2.1")
+	for _, bad := range []string{"corrupt", "re-download"} {
+		if strings.Contains(r.out, bad) {
+			t.Errorf("unreadable db output mentions %q:\n%s", bad, r.out)
+		}
+	}
+}
+
 // TestCLIErrors covers every error path: the message on stderr and the exit
 // code must stay what the os.Exit based handlers printed before OW-28.
 func TestCLIErrors(t *testing.T) {
