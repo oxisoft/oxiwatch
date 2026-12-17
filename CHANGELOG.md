@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.16 - 2026-12-17
 
 ### Fixed
 - `oxiwatch geoip lookup` run by a user who cannot read the GeoIP database (the production file is root-owned, mode 0600) now says permission denied and to run the command with sudo. It used to call the database "likely corrupt or truncated" and advise a useless re-download. Real parse errors keep the corrupt/truncated text. Exit code stays 1.
