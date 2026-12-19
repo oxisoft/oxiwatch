@@ -49,6 +49,7 @@ It's a single Go binary, runs as a systemd service, stores history in SQLite, an
 - [Prometheus metrics](#prometheus-metrics)
 - [FAQ](#faq)
 - [Contributing](#contributing)
+- [Related](#related)
 - [About](#about)
 
 ## Why OxiWatch
@@ -575,6 +576,14 @@ Bug reports, feature ideas and pull requests are welcome:
 - **Bugs and ideas:** [open an issue](https://github.com/oxisoft/oxiwatch/issues/new/choose) (bug report and feature request forms).
 - **Code:** read [CONTRIBUTING.md](CONTRIBUTING.md) for the build and test commands, the pull request process and what a change needs (tests for new behaviour, `go vet`, staticcheck and CI green).
 - **Security problems:** report them privately, see [SECURITY.md](SECURITY.md).
+
+## Related
+
+- **[HeartGlitch](https://heartglitch.com/)**: cron job and uptime monitoring. OxiWatch tells you
+  who logged in; HeartGlitch tells you when a job did not run or a site went down.
+- **[OxiTalk](https://oxitalk.com/)**: open-source Matrix chat app, a place to read OxiWatch's
+  Matrix alerts.
+- **[MnemoSSH](https://oxisoft.io/open-source/mnemossh/)**: back up your SSH key as 24 words.
 
 ## About
 
