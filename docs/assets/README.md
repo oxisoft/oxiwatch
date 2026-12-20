@@ -19,6 +19,8 @@ render command below to regenerate.
 - **Privacy:** blur or redact real server names, usernames, and your own IPs before publishing.
 - It's referenced by both `README.md` and `docs/index.html`. The landing page hides the
   screenshot section automatically until the file exists, so nothing breaks in the meantime.
+  In `README.md` the `<img>` is commented out (GitHub would show a broken image): uncomment it
+  in the same commit that adds the file.
 
 ## Regenerating the brand images
 
