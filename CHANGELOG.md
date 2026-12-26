@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.17 - 2026-12-26
+
+### Security
+- Dependencies: maxminddb-golang v2.10.0 to v2.10.1. Its database `Verify` check now rejects search trees with extreme node sharing, where a small crafted mmdb file could pass the check and make network iteration run almost forever. oxiwatch itself only looks up single addresses and never iterates networks, so it was not exposed; the update keeps the library current and makes the test suite's full `Verify` of the generated GeoIP database stricter. The current DB-IP City Lite database passes `Verify` under v2.10.1. go-strftime v1.2.1 to v1.2.2 (indirect).
+
+### Changed
+- CI: GitHub Actions updates (CodeQL, Scorecard, release action). README and website link the sister projects HeartGlitch, OxiTalk (Matrix alerts) and MnemoSSH. No behaviour change.
+
 ## v0.4.16 - 2026-12-17
 
 ### Fixed
