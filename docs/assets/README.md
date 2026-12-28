@@ -5,22 +5,22 @@
 | `banner.png` | README header | 1280×320 | ✅ generated |
 | `og.png` | Social preview (GitHub + landing page OG/Twitter card) | 1280×640 | ✅ generated |
 | `favicon.png` | Landing page favicon | 256×256 | ✅ generated |
-| `telegram-alert.png` | README + landing-page screenshot | ~420-800px wide | ⬜ **you add this** |
+| `matrix-alert.png` | README + landing-page screenshot | 800×1376 | ✅ real capture (2026-12-28) |
 
 The generated images are vector-sourced from `_src/*.svg`. Edit the SVG and re-run the
 render command below to regenerate.
 
-## The one image to add: `telegram-alert.png`
+## The screenshot: `matrix-alert.png`
 
-- **Place it here:** `docs/assets/telegram-alert.png` (exact name, lowercase).
-- **What to capture:** a real OxiWatch message in Telegram, ideally one successful-login
-  alert and/or the daily failed-attempt report in the same shot.
-- **Size:** anything from ~420px to ~800px wide; portrait phone-screenshot crop looks best.
-- **Privacy:** blur or redact real server names, usernames, and your own IPs before publishing.
-- It's referenced by both `README.md` and `docs/index.html`. The landing page hides the
-  screenshot section automatically until the file exists, so nothing breaks in the meantime.
-  In `README.md` the `<img>` is commented out (GitHub would show a broken image): uncomment it
-  in the same commit that adds the file.
+- **What it shows:** a daily failed-attempt report and an SSH login alert as Element renders
+  them in a Matrix room, both sent by OxiWatch's own notifier and report code over the Matrix
+  client-server API (to a throwaway local homeserver).
+- **Real data:** the report is generated from a production server's database for one real day
+  (attacker usernames and IPs are real). The server name and IP (`web-01`, `203.0.113.10`) and the
+  login alert's user, IP and place are placeholders (documentation IP ranges), so no private
+  hostname, account or own address is published.
+- **Replacing it:** keep it 420-800 px wide, redact server names, usernames and your own IPs,
+  update the `<img>` in `README.md` and `docs/index.html` (alt text, width/height) together.
 
 ## Regenerating the brand images
 

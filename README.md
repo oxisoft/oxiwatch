@@ -27,9 +27,7 @@ OxiWatch is a lightweight, self-hosted SSH login monitor for Debian and Ubuntu s
 It's a single Go binary, runs as a systemd service, stores history in SQLite, and needs nothing more than a Telegram bot, a Matrix room, or an SMTP account to start alerting. Enable as many channels as you like.
 
 <div align="center">
-<!-- Screenshot: re-enable once docs/assets/telegram-alert.png exists (see docs/assets/README.md).
-<img src="docs/assets/telegram-alert.png" alt="OxiWatch SSH login alert and daily failed-attempt report in Telegram" width="420">
--->
+<img src="docs/assets/matrix-alert.png" alt="OxiWatch daily failed-attempt report and SSH login alert in a Matrix room (Element)" width="420">
 </div>
 
 ## Table of contents
